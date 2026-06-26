@@ -5,6 +5,15 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // The default react/no-unescaped-entities rule is a noisy aesthetic
+  // warning that conflicts with how the marketing copy reads. Apostrophes
+  // and quotes in JSX text render fine in every modern browser, so we
+  // disable it globally rather than escape every instance.
+  {
+    rules: {
+      "react/no-unescaped-entities": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
