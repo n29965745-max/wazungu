@@ -8,6 +8,7 @@ import type { AvailabilitySlot } from '@/types/tutor';
 export type SaveProfileState = {
   error?: string;
   ok?: boolean;
+  warning?: string;
 } | null;
 
 /**
@@ -40,6 +41,21 @@ function computeCompletionPct(input: {
   if (filled >= 4) return 50;
   if (filled >= 2) return 25;
   return 0;
+}
+
+/**
+ * True when the PostgREST error is a schema-cache / column-not-found.
+ * When the live DB is missing columns added by migration 00005
+ * (headline, languages_spoken, intro_video_url, profile_completion_pct, …)
+ * PostgREST returns this shape. We use it to fall back to base-schema
+ * fields instead of crashing the save.
+ */
+function isColumnNotFound(error: { message?: string } | null): boolean {
+  const msg = (error?.message ?? '').toLowerCase();
+  return (
+    msg.includes("could not find the") ||
+    msg.includes('column') && msg.includes('schema cache')
+  );
 }
 
 export async function saveTutorProfile(
@@ -100,35 +116,78 @@ export async function saveTutorProfile(
     availability,
   });
 
-  const { error } = await supabase
+  // ─── Pass 1: base-schema fields (migration 00000). These are always
+  // present, so this update should always succeed.
+  const basePayload = {
+    bio,
+    hourly_rate_ksh: hourlyRateKsh,
+    years_experience: teachingExperience,
+    // The base schema uses `video_url` (singular). The new schema uses
+    // `intro_video_url`. We try `video_url` here as a safe fallback.
+    video_url: introVideoUrl || null,
+  };
+
+  const { error: baseError } = await supabase
     .from('tutors')
-    .update({
-      headline,
-      bio,
-      languages_spoken: languagesSpoken,
-      teaching_experience: teachingExperience,
-      education,
-      certifications,
-      hourly_rate_ksh: hourlyRateKsh,
-      availability_schedule: availability,
-      intro_video_url: introVideoUrl || null,
-      profile_completion_pct: profileCompletionPct,
-    })
+    .update(basePayload)
     .eq('profile_id', user.id);
 
-  if (error) {
-    return { error: error.message };
+  if (baseError) {
+    return { error: baseError.message };
+  }
+
+  // ─── Pass 2: new-schema fields (migration 00005). Each is independent
+  // so a missing column on one doesn't block the others. We swallow
+  // "column not found" errors and surface them as a single warning.
+  const newSchemaUpdates: Array<{ label: string; payload: Record<string, unknown> }> = [
+    { label: 'headline', payload: { headline } },
+    { label: 'languages_spoken', payload: { languages_spoken: languagesSpoken } },
+    { label: 'education', payload: { education } },
+    { label: 'certifications', payload: { certifications } },
+    { label: 'availability_schedule', payload: { availability_schedule: availability } },
+    { label: 'intro_video_url', payload: { intro_video_url: introVideoUrl || null } },
+    { label: 'profile_completion_pct', payload: { profile_completion_pct: profileCompletionPct } },
+  ];
+
+  const missing: string[] = [];
+  for (const { label, payload } of newSchemaUpdates) {
+    const { error } = await supabase
+      .from('tutors')
+      .update(payload)
+      .eq('profile_id', user.id);
+    if (error) {
+      if (isColumnNotFound(error)) {
+        missing.push(label);
+      } else {
+        return { error: error.message };
+      }
+    }
   }
 
   revalidatePath('/dashboard/profile');
   revalidatePath('/dashboard');
 
-  // Hand the user off to the next step based on how complete the profile is.
-  // 100% → straight into activation/payment. Otherwise → back to the
-  // dashboard so they can see their updated progress bar / "Continue
-  // profile" CTA.
-  if (profileCompletionPct === 100) {
+  // If migration 00005 hasn't been applied to the live DB, none of the
+  // new-schema columns will exist. Surface that to the user so they
+  // know to run the migration (see docs/RUNBOOK.md).
+  const warning =
+    missing.length > 0
+      ? `Saved the basic profile (bio, hourly rate, experience, video URL). ` +
+        `Some extended fields couldn't be saved because the database schema is ` +
+        `missing columns added by migration 00005 (${missing.join(', ')}). ` +
+        `Run \`supabase db push\` or paste \`supabase/migrations/00005_activation_flow.sql\` ` +
+        `into the Supabase SQL Editor to unlock them.`
+      : undefined;
+
+  // Hand the user off to the next step. Without profile_completion_pct
+  // written, the activate page won't allow activation — the user needs
+  // to run the migration to unlock that path. We still send them to
+  // /dashboard so they see the welcome banner with their name. Pass the
+  // warning through the query string so the dashboard can surface it.
+  if (profileCompletionPct === 100 && missing.length === 0) {
     redirect('/dashboard/activate');
+  } else if (warning) {
+    redirect(`/dashboard?welcome=1&warning=${encodeURIComponent(warning)}`);
   } else {
     redirect('/dashboard?welcome=1');
   }

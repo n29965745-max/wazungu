@@ -4,7 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import TutorDashboard from './TutorDashboard'
 import SignOutForm from './SignOutForm'
 
-type SearchParams = Promise<{ welcome?: string; booked?: string }>
+type SearchParams = Promise<{ welcome?: string; booked?: string; warning?: string }>
 
 export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
   const supabase = await createClient()
@@ -32,6 +32,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const params = await searchParams
   const showWelcome = params.welcome === '1'
   const showBooked = params.booked === '1'
+  const saveWarning = params.warning ? decodeURIComponent(params.warning) : null
+  const firstName = profile?.first_name?.trim() || null
+  const greetingName = firstName ?? 'tutor'
 
   let tutorData: {
     hourly_rate_ksh: number | null
@@ -92,7 +95,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               role="status"
               className="mb-6 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm text-[var(--color-purple-800)]"
             >
-              🎉 Your profile is set up. Welcome to Cloud Workers!
+              🎉 Welcome, {greetingName}! Your profile is set up.
+            </div>
+          ) : null}
+          {saveWarning ? (
+            <div
+              role="alert"
+              className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"
+            >
+              <p className="font-semibold">Heads up, {greetingName}</p>
+              <p className="mt-1">{saveWarning}</p>
             </div>
           ) : null}
           {showBooked ? (
@@ -106,7 +118,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
           <TutorDashboard
             tutorId={user.id}
-            firstName={profile?.first_name ?? null}
+            firstName={firstName}
             hourlyRate={tutorData?.hourly_rate_ksh ?? null}
             yearsExperience={tutorData?.years_experience ?? null}
             bio={tutorData?.bio ?? null}
