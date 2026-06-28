@@ -6,7 +6,7 @@ import { createClient } from '@/utils/supabase/server'
 
 export type OnboardingFormState = { error?: string } | null
 
-type Role = 'tutor' | 'student'
+type Role = 'tutor'
 
 function parseFirstName(formData: FormData): string | null {
   const v = (formData.get('firstName') as string | null)?.trim() ?? ''
@@ -80,64 +80,6 @@ export async function submitTutorOnboarding(
 
   if (tutorError) {
     return { error: `Could not save your tutor profile: ${tutorError.message}` }
-  }
-
-  revalidatePath('/', 'layout')
-  redirect('/dashboard?welcome=1')
-}
-
-export async function submitStudentOnboarding(
-  _prevState: OnboardingFormState,
-  formData: FormData,
-): Promise<OnboardingFormState> {
-  const supabase = await createClient()
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) {
-    redirect('/login')
-  }
-
-  const firstName = parseFirstName(formData)
-  const lastName = parseLastName(formData)
-  const goals = ((formData.get('goals') as string | null) ?? '').trim()
-  const level = (formData.get('level') as string | null) ?? ''
-
-  if (!firstName || !lastName) {
-    return { error: 'First and last name are required.' }
-  }
-  if (!goals) {
-    return { error: 'Tell us a little about why you want to learn Kiswahili.' }
-  }
-  if (!['beginner', 'intermediate', 'advanced'].includes(level)) {
-    return { error: 'Please pick a current Kiswahili level.' }
-  }
-
-  const role: Role = 'student'
-
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ role, first_name: firstName, last_name: lastName })
-    .eq('id', user.id)
-
-  if (profileError) {
-    return { error: `Could not save your profile: ${profileError.message}` }
-  }
-
-  const { error: studentError } = await supabase
-    .from('students')
-    .upsert(
-      {
-        profile_id: user.id,
-        learning_goal: goals,
-        proficiency_level: level,
-      },
-      { onConflict: 'profile_id' },
-    )
-
-  if (studentError) {
-    return { error: `Could not save your student profile: ${studentError.message}` }
   }
 
   revalidatePath('/', 'layout')

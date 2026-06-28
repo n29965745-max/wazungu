@@ -114,5 +114,5 @@ export async function signup(
   }
 
   revalidatePath('/', 'layout')
-  redirect('/onboarding')
+  redirect('/onboarding/tutor')
 }
