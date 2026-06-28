@@ -40,19 +40,49 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     bio: string | null
     is_verified: boolean
     is_available: boolean
+    activation_status: 'new' | 'profile_incomplete' | 'awaiting_payment' | 'active' | 'suspended' | null
+    profile_completion_pct: number | null
   } | null = null
   let studentData: {
     learning_goal: string | null
     proficiency_level: string | null
   } | null = null
 
+  // Counters surfaced on the active tutor dashboard. Defaults to 0 for
+  // tables that don't exist yet (messages, notifications, earnings). Once
+  // those tables land in a future migration, swap the literal 0s for real
+  // .select('id', { count: 'exact', head: true }) queries.
+  let bookingsCount = 0;
+  let studentRequestsCount = 0;
+  let earningsKsh = 0;
+  let messagesCount = 0;
+  let notificationsCount = 0;
+
   if (profile.role === 'tutor') {
     const { data } = await supabase
       .from('tutors')
-      .select('hourly_rate_ksh, years_experience, bio, is_verified, is_available')
+      .select(
+        'hourly_rate_ksh, years_experience, bio, is_verified, is_available, activation_status, profile_completion_pct'
+      )
       .eq('profile_id', user.id)
       .maybeSingle()
     tutorData = data
+
+    // Bookings count — table exists from migration 00001.
+    const { count: bCount } = await supabase
+      .from('bookings')
+      .select('id', { count: 'exact', head: true })
+      .eq('tutor_id', user.id);
+    bookingsCount = bCount ?? 0;
+
+    // Open student requests visible to active tutors (RLS-gated).
+    if (tutorData?.activation_status === 'active') {
+      const { count: rCount } = await supabase
+        .from('student_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true);
+      studentRequestsCount = rCount ?? 0;
+    }
   } else if (profile.role === 'student') {
     const { data } = await supabase
       .from('students')
@@ -74,9 +104,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           {showWelcome ? (
             <div
               role="status"
-              className="mb-6 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-[var(--color-teal-800)]"
+              className="mb-6 rounded-xl border border-purple-200 bg-purple-50 px-4 py-3 text-sm text-[var(--color-purple-800)]"
             >
-              🎉 Your profile is set up. Welcome to Karibu Mwalimu!
+              🎉 Your profile is set up. Welcome to Cloud Workers!
             </div>
           ) : null}
           {showBooked ? (
@@ -90,12 +120,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
           {profile.role === 'tutor' ? (
             <TutorDashboard
+              tutorId={user.id}
               firstName={profile.first_name}
               hourlyRate={tutorData?.hourly_rate_ksh ?? null}
               yearsExperience={tutorData?.years_experience ?? null}
               bio={tutorData?.bio ?? null}
               isVerified={tutorData?.is_verified ?? false}
               isAvailable={tutorData?.is_available ?? true}
+              activationStatus={tutorData?.activation_status ?? 'profile_incomplete'}
+              profileCompletionPct={tutorData?.profile_completion_pct ?? 0}
+              studentRequestsCount={studentRequestsCount}
+              bookingsCount={bookingsCount}
+              earningsKsh={earningsKsh}
+              messagesCount={messagesCount}
+              notificationsCount={notificationsCount}
             />
           ) : (
             <StudentDashboard

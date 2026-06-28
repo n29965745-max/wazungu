@@ -21,7 +21,7 @@ export default function StudentDashboard({
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-medium text-[var(--color-teal-700)] uppercase tracking-wide">Student dashboard</p>
+        <p className="text-sm font-medium text-[var(--color-purple-700)] uppercase tracking-wide">Student dashboard</p>
         <h1 className="mt-2 text-3xl sm:text-4xl font-bold font-heading text-gray-900">
           Habari, {firstName ?? 'friend'} 👋
         </h1>
@@ -52,9 +52,9 @@ export default function StudentDashboard({
         </p>
       </Card>
 
-      <Card className="p-6 bg-gradient-to-br from-[var(--color-teal-700)] to-[var(--color-teal-500)] text-white border-none">
+      <Card className="p-6 bg-gradient-to-br from-[var(--color-purple-700)] to-[var(--color-purple-500)] text-white border-none">
         <h2 className="text-xl font-bold font-heading">Find your tutor</h2>
-        <p className="mt-2 text-teal-50">
+        <p className="mt-2 text-purple-50">
           Browse vetted native Kenyan Kiswahili tutors — choose by price, experience, and availability.
         </p>
         <div className="mt-6">
