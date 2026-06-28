@@ -20,14 +20,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     .from('profiles')
     .select('role, first_name')
     .eq('id', user.id)
-    .single()
+    .maybeSingle()
 
-  if (!profile) {
-    redirect('/onboarding/tutor')
-  }
-  if (!profile.role) {
-    redirect('/onboarding/tutor')
-  }
+  // Don't redirect away from the dashboard based on profile state. The
+  // dashboard renders the pre-activation view (with a "Start profile" CTA
+  // pointing at /dashboard/profile) when activation_status /
+  // profile_completion_pct indicate an incomplete profile. Users can fill
+  // out their profile inline without being bounced through a separate
+  // onboarding step.
 
   const params = await searchParams
   const showWelcome = params.welcome === '1'
@@ -106,7 +106,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
           <TutorDashboard
             tutorId={user.id}
-            firstName={profile.first_name}
+            firstName={profile?.first_name ?? null}
             hourlyRate={tutorData?.hourly_rate_ksh ?? null}
             yearsExperience={tutorData?.years_experience ?? null}
             bio={tutorData?.bio ?? null}
