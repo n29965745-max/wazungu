@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
 import { createClient } from '@/utils/supabase/server'
 
 interface TutorFullRow {
@@ -63,21 +62,6 @@ export default async function TutorProfilePage({
 
   const tutorRow = tutor as unknown as TutorFullRow
 
-  // Check current user + role to decide whether to show the Book CTA.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  let viewerRole: string | null = null
-  if (user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('role')
-      .eq('id', user.id)
-      .single()
-    viewerRole = profile?.role ?? null
-  }
-
   const name = displayName(tutorRow.profiles)
   const isAvailable = tutorRow.is_available ?? false
 
@@ -129,44 +113,6 @@ export default async function TutorProfilePage({
               <p className="mt-3 text-gray-700 whitespace-pre-wrap leading-relaxed">
                 {tutorRow.bio || 'This tutor has not added a bio yet.'}
               </p>
-            </section>
-
-            <section className="mt-10 pt-8 border-t border-gray-100">
-              <h2 className="text-lg font-bold font-heading text-gray-900">
-                Book a lesson
-              </h2>
-              {isAvailable ? (
-                viewerRole === 'student' ? (
-                  <>
-                    <p className="mt-2 text-gray-600">
-                      Propose a time and tell the tutor what you'd like to focus on.
-                    </p>
-                    <div className="mt-4">
-                      <Button href={`/tutors/${tutorRow.profile_id}/book`}>
-                        Book a Session
-                      </Button>
-                    </div>
-                  </>
-                ) : viewerRole === 'tutor' ? (
-                  <p className="mt-2 text-gray-600">
-                    Only student accounts can book lessons.
-                  </p>
-                ) : (
-                  <>
-                    <p className="mt-2 text-gray-600">
-                      Sign in with a student account to request a lesson.
-                    </p>
-                    <div className="mt-4 flex gap-3">
-                      <Button href="/login">Log in</Button>
-                      <Button variant="outline" href="/signup">Create account</Button>
-                    </div>
-                  </>
-                )
-              ) : (
-                <p className="mt-2 text-gray-600">
-                  This tutor is not accepting new bookings at the moment.
-                </p>
-              )}
             </section>
           </Card>
         </div>

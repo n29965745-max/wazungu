@@ -72,13 +72,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     .eq('tutor_id', user.id);
   bookingsCount = bCount ?? 0;
 
-  // Open student requests visible to active tutors (RLS-gated).
+  // Open student requests visible to active tutors (RLS-gated). The
+  // student_requests table ships in migration 00007 — until that runs,
+  // PostgREST returns 'relation does not exist' / schema-cache errors.
+  // We swallow that single error and keep the page rendering.
   if (tutorData?.activation_status === 'active') {
-    const { count: rCount } = await supabase
-      .from('student_requests')
-      .select('id', { count: 'exact', head: true })
-      .eq('is_active', true);
-    studentRequestsCount = rCount ?? 0;
+    try {
+      const { count: rCount } = await supabase
+        .from('student_requests')
+        .select('id', { count: 'exact', head: true })
+        .eq('is_active', true);
+      studentRequestsCount = rCount ?? 0;
+    } catch {
+      // student_requests table not migrated yet — leave the tile at 0.
+    }
   }
 
   return (
