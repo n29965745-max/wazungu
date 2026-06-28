@@ -79,7 +79,8 @@ export default function SignupForm() {
       </div>
 
       {mode === 'otp' ? (
-        codeStage ? (
+        <div key="otp">
+        {codeStage ? (
           // ─── OTP Stage 2: enter code ────────────────────────────────
           <form action={verifyAction} className="space-y-5 relative z-10">
             <p className="text-sm text-gray-600">
@@ -156,15 +157,18 @@ export default function SignupForm() {
               Send code
             </Button>
           </form>
-        )
+        )}
+        </div>
       ) : (
         // ─── Password tab: name + phone + email + password ──────────
+        <div key="password">
         <form action={signupAction} className="space-y-5 relative z-10">
           <Input
             id="signup-full-name"
             name="full_name"
             type="text"
             autoComplete="name"
+            defaultValue={fullName}
             label="Full name"
             placeholder="Achieng Otieno"
             required
@@ -175,6 +179,7 @@ export default function SignupForm() {
             type="tel"
             autoComplete="tel"
             inputMode="tel"
+            defaultValue={phone}
             label="Phone number (M-Pesa)"
             placeholder="0712345678"
             hint="Used for M-Pesa payments. Format: 07XXXXXXXX or 2547XXXXXXXX."
@@ -211,6 +216,7 @@ export default function SignupForm() {
             </Button>
           </div>
         </form>
+        </div>
       )}
 
       <div className="mt-6 text-center text-sm text-gray-600 relative z-10">

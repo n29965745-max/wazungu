@@ -73,10 +73,11 @@ export default function HeroSection() {
         {/* Right Column - Image */}
         <div className="relative animate-fade-in-up" style={{ animationDelay: '200ms' }}>
           <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl">
-            <Image 
-              src="/images/hero.png" 
-              alt="Kenyan tutor teaching online" 
+            <Image
+              src="/images/hero.png"
+              alt="Kenyan tutor teaching online"
               fill
+              sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover"
               priority
             />
