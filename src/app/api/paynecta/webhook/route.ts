@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { createAdminClient } from '@/utils/supabase/admin';
 
 /**
  * Paynecta webhook handler.
@@ -8,6 +8,11 @@ import { createClient } from '@/utils/supabase/server';
  * We verify the reference against our activation_payments table, mark it
  * completed/failed, and flip the tutor's activation_status to 'active' on
  * success.
+ *
+ * This endpoint is called by Paynecta (no user session), so it MUST use the
+ * service-role client to bypass RLS — it updates rows owned by the tutor
+ * who paid, not the actor making the request. The service role key stays
+ * in `SUPABASE_SERVICE_ROLE_KEY` (server-only env).
  *
  * The webhook URL (e.g. https://yourdomain.com/api/paynecta/webhook) needs
  * to be registered in the Paynecta dashboard before going live.
@@ -47,7 +52,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   // Map Paynecta status to our internal status.
   let internalStatus: 'pending' | 'completed' | 'failed' = 'pending';
@@ -100,8 +105,8 @@ export async function POST(request: Request) {
         activated_at: new Date().toISOString(),
       })
       .eq('profile_id', payment.profile_id);
-    // The Postgres trigger on activation_status (see migration 00005) calls
-    // the Supabase Edge Function that sends the activation email.
+    // The Postgres trigger on activation_status (migration 00005 + 00008)
+    // calls the Supabase Edge Function that sends the activation email.
   } else if (internalStatus === 'failed') {
     await supabase
       .from('tutors')
