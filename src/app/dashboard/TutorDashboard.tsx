@@ -58,10 +58,12 @@ export default function TutorDashboard({
   tutorId,
   firstName,
   hourlyRate,
-  yearsExperience,
+  // yearsExperience + isAvailable: accepted in the prop surface so the
+  // dashboard can display them once the data feed lands; not rendered yet.
+  yearsExperience: _yearsExperience,
   bio,
   isVerified,
-  isAvailable,
+  isAvailable: _isAvailable,
   activationStatus,
   profileCompletionPct,
   studentRequestsCount,

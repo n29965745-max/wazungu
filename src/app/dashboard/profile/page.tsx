@@ -23,7 +23,7 @@ export default async function ProfileCompletionPage() {
   // Fetch existing profile + tutor row to prefill the form. Without the DB
   // tables in place these queries will return null, so the form falls back to
   // empty defaults — safe to render.
-  const { data: profile } = await supabase
+  const { data: _profile } = await supabase
     .from('profiles')
     .select('first_name, last_name, phone')
     .eq('id', user.id)

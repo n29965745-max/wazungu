@@ -140,7 +140,6 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
         introVideoUrl: introVideoUrl.trim() || null,
         profileCompletionPct: completionPct,
       };
-      // eslint-disable-next-line no-console
       console.info('[profile] would save', payload);
       setSavedAt(new Date().toLocaleTimeString());
     });

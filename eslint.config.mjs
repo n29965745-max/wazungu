@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
   {
     rules: {
       "react/no-unescaped-entities": "off",
+      // Allow the `_foo` convention for intentionally-unused props / locals
+      // (e.g. destructured props accepted on a surface but not yet rendered).
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
     },
   },
   // Override default ignores of eslint-config-next.

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function Footer() {
   return (
@@ -31,28 +32,28 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-6 tracking-wide">Platform</h4>
             <ul className="space-y-4 text-sm">
               <li>
-                <a
+                <Link
                   href="/tutors"
                   className="hover:text-[var(--color-purple-300)] transition-colors"
                 >
                   Browse Talent
-                </a>
+                </Link>
               </li>
               <li>
-                <a
+                <Link
                   href="/signup"
                   className="hover:text-[var(--color-purple-300)] transition-colors"
                 >
                   Become a Tutor
-                </a>
+                </Link>
               </li>
               <li>
-                <a
+                <Link
                   href="/login"
                   className="hover:text-[var(--color-purple-300)] transition-colors"
                 >
                   Sign in
-                </a>
+                </Link>
               </li>
               <li>
                 <a

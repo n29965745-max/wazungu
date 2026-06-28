@@ -54,9 +54,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   // .select('id', { count: 'exact', head: true }) queries.
   let bookingsCount = 0;
   let studentRequestsCount = 0;
-  let earningsKsh = 0;
-  let messagesCount = 0;
-  let notificationsCount = 0;
+  const earningsKsh = 0;
+  const messagesCount = 0;
+  const notificationsCount = 0;
 
   if (profile.role === 'tutor') {
     const { data } = await supabase
