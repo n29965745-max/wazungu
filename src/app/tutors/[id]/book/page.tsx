@@ -81,7 +81,7 @@ export default async function BookTutorPage({
         <div className="max-w-2xl mx-auto">
           <Link
             href={`/tutors/${tutorRow.profile_id}`}
-            className="text-sm text-[var(--color-teal-700)] hover:underline"
+            className="text-sm text-[var(--color-purple-700)] hover:underline"
           >
             ← Back to {tutorName}'s profile
           </Link>

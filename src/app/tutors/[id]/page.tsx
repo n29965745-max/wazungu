@@ -26,10 +26,10 @@ function displayName(
     | { first_name: string | null; last_name: string | null }[]
     | null,
 ): string {
-  if (!profiles) return 'Karibu Mwalimu Tutor'
+  if (!profiles) return 'Cloud Workers Tutor'
   const p = Array.isArray(profiles) ? profiles[0] : profiles
-  if (!p) return 'Karibu Mwalimu Tutor'
-  return [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Karibu Mwalimu Tutor'
+  if (!p) return 'Cloud Workers Tutor'
+  return [p.first_name, p.last_name].filter(Boolean).join(' ') || 'Cloud Workers Tutor'
 }
 
 function initials(name: string): string {
@@ -86,13 +86,13 @@ export default async function TutorProfilePage({
       <Navbar />
       <main className="flex-1 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto">
-          <Link href="/tutors" className="text-sm text-[var(--color-teal-700)] hover:underline">
+          <Link href="/tutors" className="text-sm text-[var(--color-purple-700)] hover:underline">
             ← Back to all tutors
           </Link>
 
           <Card className="mt-6 p-8 sm:p-10">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--color-teal-700)] to-[var(--color-teal-500)] text-white flex items-center justify-center font-bold text-3xl shrink-0">
+              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-[var(--color-purple-700)] to-[var(--color-purple-500)] text-white flex items-center justify-center font-bold text-3xl shrink-0">
                 {initials(name)}
               </div>
               <div className="flex-1">
@@ -118,7 +118,7 @@ export default async function TutorProfilePage({
               </div>
               <div className="text-left sm:text-right">
                 <p className="text-sm text-gray-500">Hourly rate</p>
-                <p className="text-3xl font-bold text-[var(--color-teal-700)]">
+                <p className="text-3xl font-bold text-[var(--color-purple-700)]">
                   KSh {tutorRow.hourly_rate_ksh?.toLocaleString() ?? '—'}
                 </p>
               </div>

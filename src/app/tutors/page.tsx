@@ -25,13 +25,13 @@ function displayName(
     | { first_name: string | null; last_name: string | null }[]
     | null,
 ): string {
-  if (!profiles) return 'Karibu Mwalimu Tutor'
+  if (!profiles) return 'Cloud Workers Tutor'
   const p = Array.isArray(profiles) ? profiles[0] : profiles
-  if (!p) return 'Karibu Mwalimu Tutor'
+  if (!p) return 'Cloud Workers Tutor'
   const first = (p.first_name ?? '').trim()
   const last = (p.last_name ?? '').trim()
   const full = [first, last].filter(Boolean).join(' ')
-  return full || 'Karibu Mwalimu Tutor'
+  return full || 'Cloud Workers Tutor'
 }
 
 function initials(name: string): string {
@@ -75,7 +75,7 @@ export default async function TutorsPage({ searchParams }: { searchParams: Searc
       <main className="flex-1 pt-24 pb-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           <header className="text-center max-w-3xl mx-auto mb-10">
-            <p className="text-sm font-medium text-[var(--color-teal-700)] uppercase tracking-wide">
+            <p className="text-sm font-medium text-[var(--color-purple-700)] uppercase tracking-wide">
               Find a tutor
             </p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-bold font-heading text-gray-900">
@@ -95,7 +95,7 @@ export default async function TutorsPage({ searchParams }: { searchParams: Searc
                 type="search"
                 defaultValue={searchTerm}
                 placeholder="Search by tutor name…"
-                className="flex-1 border border-gray-300 rounded-full shadow-sm py-2.5 px-5 sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-teal-500)] focus:border-[var(--color-teal-500)]"
+                className="flex-1 border border-gray-300 rounded-full shadow-sm py-2.5 px-5 sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-purple-500)] focus:border-[var(--color-purple-500)]"
               />
               <Button type="submit">Search</Button>
             </div>
@@ -129,7 +129,7 @@ export default async function TutorsPage({ searchParams }: { searchParams: Searc
                 return (
                   <Card key={tutor.profile_id} hover className="p-6 flex flex-col">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--color-teal-700)] to-[var(--color-teal-500)] text-white flex items-center justify-center font-bold text-lg shrink-0">
+                      <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[var(--color-purple-700)] to-[var(--color-purple-500)] text-white flex items-center justify-center font-bold text-lg shrink-0">
                         {initials(name)}
                       </div>
                       <div className="min-w-0">
@@ -147,13 +147,13 @@ export default async function TutorsPage({ searchParams }: { searchParams: Searc
                     </p>
 
                     <div className="mt-5 flex items-center justify-between">
-                      <p className="text-lg font-bold text-[var(--color-teal-700)]">
+                      <p className="text-lg font-bold text-[var(--color-purple-700)]">
                         KSh {tutor.hourly_rate_ksh?.toLocaleString() ?? '—'}
                         <span className="text-xs font-normal text-gray-500"> / hr</span>
                       </p>
                       <Link
                         href={`/tutors/${tutor.profile_id}`}
-                        className="text-sm font-semibold text-[var(--color-teal-700)] hover:underline"
+                        className="text-sm font-semibold text-[var(--color-purple-700)] hover:underline"
                       >
                         View profile →
                       </Link>
