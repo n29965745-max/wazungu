@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         <div className="max-w-md w-full bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold font-heading text-gray-900">Welcome Back</h2>
-            <p className="text-gray-600 mt-2">Log in to your Karibu Mwalimu account</p>
+            <p className="text-gray-600 mt-2">Log in to your Cloud Workers account</p>
           </div>
           <LoginForm urlMessage={message} />
         </div>
