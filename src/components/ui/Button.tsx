@@ -25,10 +25,10 @@ export default function Button({
   const baseStyles = "inline-flex items-center justify-center font-medium rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none";
   
   const variants = {
-    primary: "bg-[var(--color-teal-700)] text-white hover:bg-[var(--color-teal-800)] focus:ring-[var(--color-teal-700)] shadow-sm",
+    primary: "bg-[var(--color-purple-700)] text-white hover:bg-[var(--color-purple-800)] focus:ring-[var(--color-purple-700)] shadow-sm",
     secondary: "bg-[var(--color-amber-500)] text-gray-900 hover:bg-[var(--color-amber-400)] focus:ring-[var(--color-amber-500)] shadow-sm",
-    outline: "border-2 border-[var(--color-teal-700)] text-[var(--color-teal-700)] hover:bg-[var(--color-teal-700)] hover:text-white focus:ring-[var(--color-teal-700)] bg-white",
-    ghost: "bg-transparent text-[var(--color-teal-700)] hover:bg-teal-50 focus:ring-[var(--color-teal-700)]"
+    outline: "border-2 border-[var(--color-purple-700)] text-[var(--color-purple-700)] hover:bg-[var(--color-purple-700)] hover:text-white focus:ring-[var(--color-purple-700)] bg-white",
+    ghost: "bg-transparent text-[var(--color-purple-700)] hover:bg-purple-50 focus:ring-[var(--color-purple-700)]"
   };
 
   const sizes = {

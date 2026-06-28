@@ -5,7 +5,7 @@ import React from 'react';
 const BASE_INPUT_CLASSES =
   'mt-1 block w-full border rounded-lg shadow-sm py-2.5 px-4 sm:text-sm text-gray-900 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0';
 
-const FIELD_BORDER = 'border-gray-300 focus:border-[var(--color-teal-500)] focus:ring-[var(--color-teal-500)]';
+const FIELD_BORDER = 'border-gray-300 focus:border-[var(--color-purple-500)] focus:ring-[var(--color-purple-500)]';
 const FIELD_BORDER_ERROR = 'border-red-400 focus:border-red-500 focus:ring-red-400';
 
 function fieldClasses(hasError: boolean, extra?: string): string {

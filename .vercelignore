@@ -1,0 +1,20 @@
+# Supabase: managed separately via `supabase functions deploy` and the
+# Management API. Don't bundle these with the Next.js app.
+supabase/functions/
+
+# Local env + secrets (defensive — Vercel shouldn't see these anyway)
+.env
+.env.local
+.env*.local
+
+# Build cache + tooling
+.next/cache/
+.turbo/
+node_modules/.cache/
+
+# Tests, scratch, docs
+__tests__/
+playwright-report/
+test-results/
+*.log
+.DS_Store

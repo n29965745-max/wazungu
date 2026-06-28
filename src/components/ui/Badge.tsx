@@ -10,7 +10,7 @@ export default function Badge({ children, variant = 'default', className = '' }:
   const baseStyles = "inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium transition-colors";
   
   const variants = {
-    default: "bg-teal-50 text-[var(--color-teal-700)] border border-teal-200/50",
+    default: "bg-purple-50 text-[var(--color-purple-700)] border border-purple-200/50",
     highlight: "bg-amber-50 text-[var(--color-amber-500)] border border-amber-200/50"
   };
 
