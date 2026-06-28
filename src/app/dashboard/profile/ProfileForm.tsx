@@ -1,9 +1,14 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useActionState, useMemo, useState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Button from '@/components/ui/Button';
 import ProgressBar from '@/components/ui/ProgressBar';
 import { Input, TextArea } from '@/components/ui/Field';
+import {
+  saveTutorProfile,
+  type SaveProfileState,
+} from './actions';
 import type { AvailabilitySlot } from '@/types/tutor';
 
 interface ProfileFormProps {
@@ -31,10 +36,19 @@ const DAYS = [
   'Saturday',
 ] as const;
 
+const initialState: SaveProfileState = null;
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" loading={pending} size="lg">
+      {pending ? 'Saving…' : 'Save profile'}
+    </Button>
+  );
+}
+
 export default function ProfileForm({ initial }: ProfileFormProps) {
-  const [pending, startTransition] = useTransition();
-  const [savedAt, setSavedAt] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [state, formAction] = useActionState(saveTutorProfile, initialState);
 
   const [headline, setHeadline] = useState(initial.headline);
   const [bio, setBio] = useState(initial.bio);
@@ -112,63 +126,34 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
     );
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    setSavedAt(null);
-
-    startTransition(async () => {
-      // Once the activation schema is in place (#11), this will call the
-      // saveProfile server action with the structured payload. Until then
-      // we just show a confirmation so the form is exercisable.
-      const payload = {
-        headline,
-        bio,
-        languagesSpoken: languagesText
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        teachingExperienceYears:
-          experienceYears === '' ? null : Number(experienceYears),
-        education,
-        certifications: certificationsText
-          .split('\n')
-          .map((s) => s.trim())
-          .filter(Boolean),
-        hourlyRateKsh: hourlyRate === '' ? null : Number(hourlyRate),
-        availability,
-        introVideoUrl: introVideoUrl.trim() || null,
-        profileCompletionPct: completionPct,
-      };
-      console.info('[profile] would save', payload);
-      setSavedAt(new Date().toLocaleTimeString());
-    });
-  }
+  // On a successful save the server redirects — this is mostly here for the
+  // "saved in the background" optimistic feel. The redirect will replace
+  // this whole view with /dashboard/activate (or /dashboard).
+  const savedOk = state?.ok === true;
 
   return (
     <form
-      onSubmit={handleSubmit}
+      action={formAction}
       className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 space-y-8"
     >
       {/* Live progress bar at the top of the form */}
       <ProgressBar value={completionPct} />
 
-      {error ? (
+      {state?.error ? (
         <div
           role="alert"
           className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          {error}
+          {state.error}
         </div>
       ) : null}
 
-      {savedAt ? (
+      {savedOk ? (
         <div
           role="status"
           className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800"
         >
-          ✅ Profile saved (locally — wire-up pending DB). Last saved at{' '}
-          {savedAt}.
+          ✅ Profile saved. Taking you to the next step…
         </div>
       ) : null}
 
@@ -397,6 +382,7 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
                   </label>
                   <input
                     id={`start-${idx}`}
+                    name={`start_${idx}`}
                     type="time"
                     value={slot.startTime}
                     onChange={(e) =>
@@ -414,6 +400,7 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
                   </label>
                   <input
                     id={`end-${idx}`}
+                    name={`end_${idx}`}
                     type="time"
                     value={slot.endTime}
                     onChange={(e) =>
@@ -450,9 +437,7 @@ export default function ProfileForm({ initial }: ProfileFormProps) {
       </section>
 
       <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row gap-3 sm:justify-end">
-        <Button type="submit" loading={pending} size="lg">
-          Save profile
-        </Button>
+        <SubmitButton />
       </div>
     </form>
   );
